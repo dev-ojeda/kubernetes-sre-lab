@@ -1,0 +1,49 @@
+deployment:
+  replicas: 1
+
+nodeSelector:
+  ingress-ready: "true"
+
+tolerations:
+  - key: "node-role.kubernetes.io/control-plane"
+    operator: "Exists"
+    effect: "NoSchedule"
+
+# Nuevo esquema v40+: spec.type en lugar de service.type
+service:
+  spec:
+    type: NodePort
+
+ports:
+  web:
+    port: 8000
+    exposedPort: 80
+    nodePort: 30080
+  websecure:
+    port: 8443
+    exposedPort: 443
+    nodePort: 30443
+
+ingressRoute:
+  dashboard:
+    enabled: true
+    matchRule: Host(`traefik.localhost`)
+    entryPoints:
+      - web
+
+providers:
+  kubernetesCRD:
+    enabled: true
+  kubernetesIngress:
+    enabled: true
+
+metrics:
+  prometheus:
+    enabled: true
+
+# Nuevo esquema: log y accessLog separados
+log:
+  level: INFO
+
+accessLog:
+  enabled: true

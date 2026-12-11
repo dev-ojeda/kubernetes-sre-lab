@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oom-test
+  namespace: sre-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oom-test
+  template:
+    metadata:
+      labels:
+        app: oom-test
+    spec:
+      containers:
+        - name: memory-consumer
+          image: python:3.12-alpine
+          command:
+            - python
+            - -u
+            - -c
+          args:
+            - |
+              import time
+
+              chunks = []
+              allocated = 0
+
+              while True:
+                  chunks.append(bytearray(5 * 1024 * 1024))
+                  allocated += 5
+                  print(f"Allocated approximately {allocated} MiB", flush=True)
+                  time.sleep(1)
+          resources:
+            requests:
+              cpu: 100m
+              memory: 32Mi
+            limits:
+              memory: 64Mi

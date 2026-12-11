@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: slow-app
+  namespace: sre-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: slow-app
+  template:
+    metadata:
+      labels:
+        app: slow-app
+    spec:
+      nodeSelector:
+        workload: backend
+      containers:
+        - name: slow-app
+          image: python:3.12-alpine
+          command:
+            - python
+            - -u
+            - -c
+            - |
+              import time
+              from http.server import BaseHTTPRequestHandler, HTTPServer
+
+              start_time = time.time()
+
+              class Handler(BaseHTTPRequestHandler):
+                  def do_GET(self):
+                      elapsed = time.time() - start_time
+
+                      if self.path == "/health":
+                          if elapsed < 40:
+                              self.send_response(503)
+                              self.end_headers()
+                              self.wfile.write(b"Application starting")
+                          else:
+                              self.send_response(200)
+                              self.end_headers()
+                              self.wfile.write(b"Application ready")
+
+              HTTPServer(("0.0.0.0", 8080), Handler).serve_forever()
+
+          ports:
+            - containerPort: 8080
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 12
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi

@@ -1,0 +1,14 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: async-api-route
+  namespace: sre-lab
+spec:
+  entryPoints:
+    - web
+  routes:
+    - match: Host(`async-api.localhost`)
+      kind: Rule
+      services:
+        - name: async-api
+          port: 80

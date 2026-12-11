@@ -1,0 +1,19 @@
+# Kubernetes
+*.kubeconfig
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+# Editor
+.vscode/*
+!.vscode/settings.json
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.log

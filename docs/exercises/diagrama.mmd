@@ -1,0 +1,80 @@
+flowchart TB
+  C["Cliente / curl"]
+
+  subgraph VM1["devops-node · Ubuntu 24.04 · 10.10.10.20"]
+    subgraph KIND["Kind · Kubernetes v1.37.0"]
+      CP["Control-plane"]
+      W1["Worker 1"]
+      W2["Worker 2"]
+      NS["Namespace sre-lab"]
+      TR["Traefik v3.8.0<br/>NodePort / HTTP"]
+      NGINX["Deployment nginx<br/>2 réplicas en workers"]
+      NGSVC["Service nginx<br/>ClusterIP :80"]
+      IRN["IngressRoute<br/>nginx.localhost"]
+      ING["Ingress estándar<br/>nginx-standard.localhost"]
+      DASH["Dashboard / API Traefik<br/>traefik.localhost"]
+      EXTSVC["Service external-api<br/>ClusterIP 10.96.8.235:80"]
+      EXTES["EndpointSlice manual<br/>10.10.10.30:8080"]
+      ASVC["Service async-api<br/>ClusterIP 10.96.160.140:80"]
+      AES["EndpointSlice manual<br/>10.10.10.30:8081"]
+      MS["Metrics Server<br/>kubectl top"]
+      DIAG["cluster-diagnostics.sh"]
+      TR --> IRN
+      TR --> ING
+      TR --> DASH
+      IRN --> NGSVC
+      ING --> NGSVC
+      NGSVC --> NGINX
+      TR --> EXTSVC
+      EXTSVC --> EXTES
+      TR --> ASVC
+      ASVC --> AES
+      CP --- W1
+      CP --- W2
+      NS --- TR
+      NS --- NGSVC
+      NS --- EXTSVC
+      NS --- ASVC
+      MS -. métricas .-> CP
+      MS -. métricas .-> W1
+      MS -. métricas .-> W2
+      DIAG -. inspecciona .-> NS
+      DIAG -. inspecciona .-> MS
+    end
+  end
+
+  subgraph NET["Red Host-Only · 10.10.10.0/24"]
+    LINK["enp0s8 ↔ enp0s8<br/>devops-node .20 ↔ target-linux .30"]
+  end
+
+  subgraph VM2["target-linux · Rocky Linux 9.7 · 10.10.10.30"]
+    SYNC["API síncrona<br/>Python HTTPServer :8080"]
+    ASYNC["API asíncrona<br/>aiohttp :8081"]
+    DB[("SQLite · jobs.db<br/>WAL · jobs + outbox")]
+    DISP["outbox_dispatcher.py<br/>Publisher confirms"]
+    RMQ["RabbitMQ 4 · Podman rootless<br/>AMQP 127.0.0.1:5672<br/>Management 127.0.0.1:15672"]
+    QUEUE[["Exchange / Queue<br/>external-jobs · durable"]]
+    WORKER["worker.py<br/>aio-pika · ACK manual<br/>código creado, aún sin validar"]
+    VOLUME[("Podman volume<br/>rabbitmq_data")]
+    SYNC -. procesa HTTP .-> SYNC
+    ASYNC --> DB
+    DB --> DISP
+    DISP --> RMQ
+    RMQ --> QUEUE
+    QUEUE -. pendiente de consumidor .-> WORKER
+    WORKER --> DB
+    RMQ --- VOLUME
+  end
+
+  C --> TR
+  EXTES --> LINK
+  AES --> LINK
+  LINK --> SYNC
+  LINK --> ASYNC
+
+  classDef ready fill:#e8f5e9,stroke:#2e7d32,color:#1b5e20;
+  classDef pending fill:#fff8e1,stroke:#ed6c02,color:#7a3e00;
+  classDef infra fill:#e3f2fd,stroke:#1565c0,color:#0d47a1;
+  class TR,NGINX,NGSVC,IRN,ING,EXTSVC,EXTES,ASVC,AES,MS,SYNC,ASYNC,DB,DISP,RMQ,QUEUE ready;
+  class WORKER pending;
+  class VM1,VM2,NET,KIND infra;

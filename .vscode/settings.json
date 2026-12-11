@@ -1,0 +1,52 @@
+{
+  "window.autoDetectColorScheme": true,
+  "workbench.iconTheme": "material-icon-theme",
+  "workbench.preferredLightColorTheme": "Dark 2026",
+  "vsicons.dontShowNewVersionMessage": true,
+  "redhat.telemetry.enabled": true,
+  "python.analysis.typeCheckingMode": "standard",
+  "explorer.confirmDelete": false,
+  "chat.disableAIFeatures": true,
+  "vs-kubernetes": {
+    "vscode-kubernetes.helm-path-linux": "/home/devops/.local/state/vs-kubernetes/tools/helm/linux-amd64/helm",
+    "vscode-kubernetes.minikube-path-linux": "/home/devops/.local/state/vs-kubernetes/tools/minikube/linux-amd64/minikube"
+  },
+  "editor.formatOnSave": true,
+  "editor.fontSize": 18,
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+  "editor.detectIndentation": false,
+  "editor.minimap.enabled": false,
+  "editor.renderWhitespace": "boundary",
+  "editor.bracketPairColorization.enabled": true,
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+
+  "[yaml]": {
+    "editor.defaultFormatter": "redhat.vscode-yaml",
+    "editor.tabSize": 2,
+    "editor.insertSpaces": true
+  },
+
+  "[json]": {
+    "editor.formatOnSave": true
+  },
+
+  "yaml.validate": true,
+  "yaml.hover": true,
+  "yaml.completion": true,
+
+  "files.associations": {
+    "*.yaml": "yaml",
+    "*.yml": "yaml",
+    "kind-config.yaml": "yaml"
+  },
+
+  "terminal.integrated.defaultProfile.linux": "bash",
+  "terminal.integrated.scrollback": 10000,
+
+  "git.autofetch": false,
+  "git.confirmSync": true,
+
+  "workbench.editor.enablePreview": false
+}

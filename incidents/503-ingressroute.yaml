@@ -1,0 +1,14 @@
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: nginx-no-endpoints-route
+  namespace: sre-lab
+spec:
+  entryPoints:
+    - web
+  routes:
+    - match: Host(`nginx-no-endpoints.localhost`)
+      kind: Rule
+      services:
+        - name: nginx-no-endpoints
+          port: 80
